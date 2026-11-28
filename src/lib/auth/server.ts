@@ -161,6 +161,15 @@ const grokOAuthPlugin = authConfigured
         authorizationUrl: grokAuthorizationUrl,
         tokenUrl: grokTokenUrl,
         userInfoUrl: grokUserInfoUrl,
+        // Preserve the 1.6 account key for both legacy id profiles and OIDC
+        // userinfo profiles that supply only sub.
+        accountSubject: ({ profile }) => {
+          for (const subject of [profile.id, profile.sub]) {
+            if (typeof subject === "string" && subject.trim()) return subject;
+            if (typeof subject === "number" && Number.isFinite(subject)) return subject;
+          }
+          return "";
+        },
         scopes: ["openid", "profile", "email"],
         // `prompt: "login"` forces the broker to re-authenticate against the
         // upstream on every sign-in instead of silently reusing an existing
